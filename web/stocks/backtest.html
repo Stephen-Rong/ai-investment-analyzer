@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>量化回测 - 统一投资助理</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../stocks.css">
+    <link rel="stylesheet" href="backtest.css">
+</head>
+<body>
+    <div class="container">
+        <div class="nav-bar">
+            <a href="../index.html" class="nav-btn">🏠 首页</a>
+            <a href="index.html" class="nav-btn">📈 股票分析</a>
+            <a href="watchlist.html" class="nav-btn">⭐ 自选股</a>
+            <a href="backtest.html" class="nav-btn active">📊 量化回测</a>
+            <a href="news.html" class="nav-btn">📰 新闻</a>
+            <a href="../bonds/index.html" class="nav-btn">💎 可转债</a>
+        </div>
+        
+        <div class="header">
+            <h1>量化回测系统</h1>
+            <p>多因子量化选股策略回测，支持5种策略类型</p>
+        </div>
+        
+        <div class="backtest-container">
+            <!-- 左侧：参数配置区 -->
+            <div class="config-panel">
+                <h2>参数配置</h2>
+                
+                <div class="form-group">
+                    <label>股票列表</label>
+                    <textarea id="symbol-list" rows="4" placeholder="输入股票代码，每行一个&#10;如：&#10;600519&#10;000858&#10;601318"></textarea>
+                    <button class="btn-small" id="add-from-watchlist">+ 从自选股添加</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>策略类型</label>
+                    <select id="strategy-type">
+                        <option value="multi_factor">多因子策略（综合多种因子）</option>
+                        <option value="momentum">动量策略（追涨杀跌）</option>
+                        <option value="value">价值策略（低估值）</option>
+                        <option value="quality">质量策略（优选基本面）</option>
+                        <option value="growth">成长策略（高增长）</option>
+                    </select>
+                    <div id="strategy-description" class="strategy-info">
+                        <div class="strategy-name">多因子策略</div>
+                        <div class="strategy-desc">综合多个因子进行选股，分散风险</div>
+                        <div class="strategy-scenario"><strong>适用场景：</strong>各种市场环境</div>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="weights-config">
+                    <label>因子权重配置 <span id="weight-total" class="weight-total">100%</span> <span class="weight-hint">(多因子策略需=100%)</span></label>
+                    <div class="weight-slider">
+                        <span>价值 (PE/PB)</span>
+                        <input type="range" id="weight-value" min="0" max="100" value="25">
+                        <span class="weight-value">25%</span>
+                    </div>
+                    <div class="weight-slider">
+                        <span>动量 (涨跌幅)</span>
+                        <input type="range" id="weight-momentum" min="0" max="100" value="15">
+                        <span class="weight-value">15%</span>
+                    </div>
+                    <div class="weight-slider">
+                        <span>质量 (ROE/ROA)</span>
+                        <input type="range" id="weight-quality" min="0" max="100" value="25">
+                        <span class="weight-value">25%</span>
+                    </div>
+                    <div class="weight-slider">
+                        <span>成长 (营收/利润)</span>
+                        <input type="range" id="weight-growth" min="0" max="100" value="15">
+                        <span class="weight-value">15%</span>
+                    </div>
+                    <div class="weight-slider">
+                        <span>情绪 (换手率)</span>
+                        <input type="range" id="weight-sentiment" min="0" max="100" value="15">
+                        <span class="weight-value">15%</span>
+                    </div>
+                    <div id="weight-error" class="weight-error" style="display: none;">⚠️ 多因子策略权重总和必须等于100%，当前：<span id="current-weight">0</span>%</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>回测配置</label>
+                    <div class="config-row">
+                        <span>持仓数量</span>
+                        <input type="number" id="config-top-n" value="10" min="1" max="50">
+                    </div>
+                    <div class="config-row">
+                        <span>仓位比例</span>
+                        <input type="number" id="config-position" value="30" min="10" max="100">%
+                    </div>
+                    <div class="config-row">
+                        <span>调仓周期</span>
+                        <input type="number" id="config-rebalance" value="20" min="5" max="60">天
+                    </div>
+                    <div class="config-row">
+                        <span>交易成本</span>
+                        <input type="number" id="config-cost" value="1" min="0" max="10" step="0.1">‰
+                    </div>
+                </div>
+                
+                <div class="form-group advanced-config">
+                    <label class="collapsible">高级选项 ▼</label>
+                    <div class="advanced-content" style="display: none;">
+                        <div class="config-row">
+                            <span>初始资金</span>
+                            <input type="number" id="config-capital" value="1000000" step="100000">
+                        </div>
+                        <div class="config-row">
+                            <span>基准指数</span>
+                            <select id="benchmark">
+                                <option value="000300">沪深300</option>
+                                <option value="000905">中证500</option>
+                                <option value="">无</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" id="run-backtest-btn">开始回测</button>
+            </div>
+            
+            <!-- 右侧：结果展示区 -->
+            <div class="result-panel">
+                <h2>回测结果</h2>
+                
+                <!-- 进度条区域 -->
+                <div id="progress-section" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="progress-text">准备中...</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-steps">
+                        <div class="step" data-step="starting">开始</div>
+                        <div class="step" data-step="fetching_data">获取数据</div>
+                        <div class="step" data-step="calculating_factors">计算因子</div>
+                        <div class="step" data-step="running_backtest">运行回测</div>
+                        <div class="step" data-step="calculating_performance">计算绩效</div>
+                        <div class="step" data-step="analyzing">LLM分析</div>
+                    </div>
+                </div>
+                
+                <!-- 结果区域 -->
+                <div id="result-section" style="display: none;">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">总收益率</div>
+                            <div class="metric-value" id="metric-return">--</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">年化收益率</div>
+                            <div class="metric-value" id="metric-annual">--</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">最大回撤</div>
+                            <div class="metric-value" id="metric-drawdown">--</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">夏普比率</div>
+                            <div class="metric-value" id="metric-sharpe">--</div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h3>交易统计</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">初始资金</span>
+                                <span class="stat-value" id="stat-capital">--</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">最终资产</span>
+                                <span class="stat-value" id="stat-final">--</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">交易次数</span>
+                                <span class="stat-value" id="stat-trades">--</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">股票数量</span>
+                                <span class="stat-value" id="stat-stocks">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h3>分析报告</h3>
+                        <div class="analysis-content" id="analysis-report">
+                            暂无分析报告
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h3>当前持仓</h3>
+                        <div class="positions-list" id="positions-list">
+                            暂无持仓
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 初始状态 -->
+                <div id="initial-state" class="empty-state">
+                    <div class="empty-icon">📊</div>
+                    <p>配置参数后点击"开始回测"</p>
+                    <p class="empty-hint">系统将自动获取数据、计算因子、运行回测并分析结果</p>
+                </div>
+                
+                <!-- 错误状态 -->
+                <div id="error-state" class="error-state" style="display: none;">
+                    <div class="error-icon">⚠️</div>
+                    <p id="error-message">发生错误</p>
+                    <button class="btn" id="retry-btn">重试</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="disclaimer">
+            <p>
+                <strong>免责声明</strong>: 回测结果仅供参考，不代表未来实际收益。量化策略存在失效风险，请谨慎使用。
+            </p>
+        </div>
+    </div>
+    
+    <script src="../config.js"></script>
+    <script src="../utils.js"></script>
+    <script src="backtest.js"></script>
+</body>
+</html>

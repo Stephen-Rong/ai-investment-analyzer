@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自选股管理 - 统一投资助理</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../watchlist.css">
+</head>
+<body>
+    <div class="container">
+        <div class="nav-bar">
+            <a href="../index.html" class="nav-btn">🏠 首页</a>
+            <a href="index.html" class="nav-btn">📈 股票分析</a>
+            <a href="watchlist.html" class="nav-btn active">⭐ 自选股</a>
+            <a href="news.html" class="nav-btn">📰 最新新闻</a>
+            <a href="../bonds/index.html" class="nav-btn">💎 可转债</a>
+        </div>
+        
+        <div class="header">
+            <h1>自选股管理</h1>
+            <p>管理您的自选股列表和关注行业</p>
+        </div>
+        
+        <div class="report-section">
+            <h4>自选股列表</h4>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <input type="text" id="stock-symbol" placeholder="股票代码 (如: 600519)" style="width: 150px;">
+                <input type="text" id="stock-name" placeholder="股票名称 (如: 贵州茅台)" style="width: 150px;">
+                <select id="stock-market" style="padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                    <option value="sh">上交所</option>
+                    <option value="sz">深交所</option>
+                    <option value="hk">港股</option>
+                </select>
+                <button class="btn" onclick="addStock()">添加</button>
+            </div>
+            <table id="watchlist-table">
+                <thead>
+                    <tr>
+                        <th>代码</th>
+                        <th>名称</th>
+                        <th>市场</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="watchlist-body">
+                    <tr><td colspan="4" class="loading">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="report-section">
+            <h4>关注行业</h4>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <input type="text" id="industry-name" placeholder="行业名称 (如: 新能源)">
+                <button class="btn" onclick="addIndustry()">添加</button>
+            </div>
+            <div id="industries-container" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <span class="loading">加载中...</span>
+            </div>
+        </div>
+        
+        <div class="report-section">
+            <h4>行业关键字映射</h4>
+            <p style="color: #a0a0a0; margin-bottom: 15px; font-size: 0.9rem;">
+                为每个关注行业配置关键字，用于新闻抓取
+            </p>
+            <div id="keywords-container">
+                <span class="loading">加载中...</span>
+            </div>
+        </div>
+        
+        <div id="message" style="margin-top: 20px;"></div>
+    </div>
+    
+    <script src="../config.js"></script>
+    <script src="../app.js"></script>
+    <script src="watchlist.js"></script>
+</body>
+</html>

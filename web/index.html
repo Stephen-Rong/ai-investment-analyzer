@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统一投资助理系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>统一投资助理系统</h1>
+            <p>A股/港股通 + 可转债 智能分析平台</p>
+        </div>
+        
+        <div class="cards-grid">
+            <a href="stocks/index.html" class="card">
+                <div class="card-icon">📈</div>
+                <h3>股票智能分析</h3>
+                <p>10-Agent AI深度分析团队，支持A股/港股通，提供基本面、技术面、风险评估等全方位分析</p>
+                <span class="tag">AI驱动</span>
+            </a>
+            
+            <a href="bonds/index.html" class="card">
+                <div class="card-icon">💎</div>
+                <h3>可转债分析</h3>
+                <p>5种量化策略：双低轮动、多因子、配售套利、强赎博弈、正股抢权</p>
+                <span class="tag">量化策略</span>
+            </a>
+        </div>
+        
+        <div class="status-section">
+            <h3>服务状态</h3>
+            <div class="status-item">
+                <span>股票Agent服务:</span>
+                <span id="stocks-status"><span class="status-dot offline"></span> 检测中...</span>
+            </div>
+            <div class="status-item">
+                <span>可转债API服务:</span>
+                <span id="bonds-status"><span class="status-dot offline"></span> 检测中...</span>
+            </div>
+        </div>
+        
+        <div class="disclaimer">
+            <p>
+                <strong>免责声明</strong>: 本页面所有数据和分析仅供参考，不构成任何投资建议。投资者据此操作，风险自担。
+            </p>
+        </div>
+    </div>
+    
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+# 可转债套利程序配置
+
+# 数据路径配置
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  cache_dir: "data/cache"
+
+# 数据源配置
+# 优先级: AKShare (主数据源)
+data_sources:
+  akshare:
+    enabled: true
+    cache_hours: 2
+    # AKShare 官方文档: https://akshare.akfamily.xyz/
+    # 数据接口:
+    #   - bond_zh_cov: 可转债基础数据 (1000+条)
+    #   - bond_zh_hs_cov_spot: 实时行情 (400+条)
+    #   - bond_cb_redeem_jsl: 集思录强赎数据 (375条)
+    #   - bond_cb_jsl: 集思录转债数据 (30条，高溢价债)
+    #   - bond_zh_hs_cov_daily: 历史数据 (回测用)
+
+# 双低轮动策略配置
+dual_low:
+  # 轮动周期（天）
+  rotation_period: 14
+  # 持仓数量
+  holding_count: 10
+  # 止损线（%）
+  stop_loss: 5
+  # 止盈线（%）
+  take_profit: 15
+  # 最小剩余天数（默认）
+  min_remaining_days: 30
+  
+  # 三种筛选方案
+  scenarios:
+    conservative:  # 保守型
+      name: "保守型"
+      price_threshold: 135        # 价格 ≤ 135元
+      premium_rate_threshold: 30  # 溢价率 ≤ 30%
+      min_daily_amount: 500       # 成交额 ≥ 500万
+      description: "低风险，价格<135元，溢价率<30%，剩余>30天"
+    
+    balanced:      # 均衡型（默认）
+      name: "均衡型"
+      price_threshold: 140        # 价格 ≤ 140元
+      premium_rate_threshold: 30  # 溢价率 ≤ 30%
+      min_daily_amount: 300       # 成交额 ≥ 300万
+      description: "中等风险，价格<140元，成交额>300万，剩余>30天"
+    
+    aggressive:    # 进取型
+      name: "进取型"
+      price_threshold: 150        # 价格 ≤ 150元
+      premium_rate_threshold: 50  # 溢价率 ≤ 50%
+      min_daily_amount: 100       # 成交额 ≥ 100万
+      description: "较高风险，价格<150元，可接受较高溢价，剩余>30天"
+
+# 配售套利策略配置
+allotment:
+  # 最大正股持仓天数
+  max_hold_days: 10
+  # 正股止损线（%）
+  stock_stop_loss: 5
+  # 配售收益率阈值（%）
+  min_return: 2
+  # 配售安全边际
+  safety_margin: 0.5
+
+# 纯正股抢权博弈策略配置
+stock_hunting:
+  enabled: true
+  
+  # T值估算参数 (批文/同意注册日到发行公告日)
+  estimation:
+    estimated_days_to_announcement: 17.5  # 估算中间值
+    min_days: 15                           # 最快15天
+    max_days: 20                           # 最慢20天
+    entry_buffer_days: 5                   # 提前建仓缓冲期
+  
+  # 建仓策略 (分批建仓)
+  position_building:
+    phases:
+      - day: -15  # T-15
+        ratio: 0.40
+      - day: -12  # T-12
+        ratio: 0.30
+      - day: -9   # T-9
+        ratio: 0.30
+  
+  # 四层优先级策略 (P0-P3) - 按资金效率排序
+  priority_levels:
+    P0_core:
+      name: "核心"
+      market_cap_min: 30              # 流通市值30-80亿
+      market_cap_max: 80
+      min_rights_per_100yuan: 12      # 百元含权>12元
+      max_position_per_stock: 0.05    # 单标的≤5%
+      take_profit_threshold: 4.0      # 收益>4%分批止盈
+      stop_loss_threshold: -3.0       # -3%硬止损
+      entry_window: "T-15_to_T-9"     # 正常埋伏期
+    
+    P1_secondary:
+      name: "次优"
+      market_cap_min: 80              # 流通市值80-150亿
+      market_cap_max: 150
+      min_rights_per_100yuan: 15      # 百元含权>15元
+      max_position_per_stock: 0.03    # 单标的≤3%
+      take_profit_threshold: 3.0      # 收益>3%止盈
+      stop_loss_threshold: -2.5       # -2.5%止损
+      entry_window: "T-15_to_T-9"
+    
+    P2_watch:
+      name: "观察"
+      market_cap_min: 150             # 流通市值150-200亿
+      market_cap_max: 200
+      min_rights_per_100yuan: 18      # 百元含权>18元
+      max_position_per_stock: 0.02    # 单标的≤2%
+      take_profit_threshold: 2.0      # 收益>2%即止盈
+      stop_loss_threshold: -2.0       # -2%止损
+      entry_window: "T-15_to_T-9"
+    
+    P3_cautious:
+      name: "谨慎"
+      market_cap_min: 200             # 流通市值>200亿
+      market_cap_max: 999999
+      min_rights_per_100yuan: 20      # 百元含权>20元
+      max_position_per_stock: 0.01    # 单标的≤1%
+      take_profit_threshold: 1.5      # 收益>1.5%即止盈
+      stop_loss_threshold: -1.5       # -1.5%止损
+      entry_window: "T-8_to_T-4"      # 大市值特殊：缩短埋伏期
+    
+    excluded:
+      name: "禁入"
+      min_rights_per_100yuan: 0
+      max_rights_per_100yuan: 12       # 百元含权<12元
+      max_position_per_stock: 0
+      description: "无论市值大小，百元含权<12元禁止参与"
+  
+  # 其他筛选条件
+  additional_filters:
+    max_debt_ratio: 70                # 资产负债率≤70%
+  
+  # 风险控制
+  risk_control:
+    forced_exit_date: "T-2"           # T-2必须离场
+    forced_exit_time: "14:30"         # T-2 14:30强制离场
+  
+  # 四维评分权重
+  scoring:
+    rights_weight: 0.30               # 百元含权 30%
+    technical_weight: 0.30            # 技术指标 30%
+    liquidity_weight: 0.20            # 流动性 20%
+    timing_weight: 0.20               # 时间窗口 20%
+
+# 可转债发行进度监控
+bond_progress:
+  enabled: true
+  # 监控的发行阶段
+  target_stages:
+    - "上市委通过"
+    - "同意注册"
+    - "待发"
+  # 显示每个阶段的发生日期
+  show_stage_date: true
+  # 计算配售预期收益
+  calculate_profit: true
+  # 预估转债上市价（用于计算收益）
+  bond_listing_price_estimate: 135
+
+# 可转债量化多因子轮动策略
+# 平衡型配置：双低40% + 动量25% + HV(替代IV)25% + 期限10%
+# 市场环境：震荡型牛市
+#
+# 注意：IV计算接口已预留，后续可接入集思录付费数据增强
+multi_factor:
+  enabled: true
+  holding_count: 20
+  rotation_period: 7  # 周度调仓
+  rebalance_deep: 30  # 月度深度再平衡
+  
+  # 无风险利率（用于IV计算）
+  risk_free_rate: 0.025  # 2.5%
+  
+  # IV/HV计算配置
+  volatility:
+    # 计算方式：hv (历史波动率) 或 iv (隐含波动率，需付费数据)
+    method: "hv"  # 当前使用HV，保留IV接口
+    hv_lookback_days: 20  # HV回溯天数
+    
+    # IV配置（预留，需集思录付费数据）
+    # method: "iv" 时需要以下数据源
+    iv_data_source: "jisilu"  # 集思录付费数据
+    fallback_to_hv: true  # IV获取失败时降级为HV
+  
+  # ==================== 漏斗筛选法配置 ====================
+  # 效率优化：三层漏斗逐层筛选，减少不必要的API调用
+  # 原始池: 400+ 只转债 → 第一层 ~280只 → 第二层 ~100只 → 第三层 20-30只
+  #
+  # 注意：由于集思录API不可用，采用财务指标替代信用评级
+  funnel_filter:
+    # 第一层：信用安全筛（快速过滤，~30%）
+    # 使用财务指标替代评级：无评级依赖
+    tier1_credit:
+      enabled: true
+      # 原评级配置（保留接口，后续可接入集思录数据）
+      min_rating: "AA-"           # 信用评级≥AA-（预留）
+      # 财务指标替代方案
+      min_price: 80              # 价格≥80元（违约转债特征）
+      max_pure_bond_ratio: 0.9   # 纯债价值/价格≤0.9（债底击穿判断）
+      max_debt_ratio: 80         # 资产负债率<80%
+      exclude_st: true            # 排除ST/*ST标的
+      
+    # 第二层：条款博弈筛（快速过滤，~60%）
+    tier2_clause:
+      enabled: true
+      max_dual_low: 180            # 双低值<180（适应市场现状，放宽自130）
+      min_remaining_years: 0.5     # 剩余期限>0.5年（排除快到期）
+      max_bond_balance: 10        # 余额<10亿（小市值流动性溢价）
+      
+    # 第三层：正股质量筛（需额外数据，~70%）
+    tier3_quality:
+      enabled: true
+      min_momentum: -15           # 正股近20日涨幅>-15%（避免深度下跌）
+      min_stockholder_ratio: 30  # 大股东持股>30%（下修/强赎意愿强）
+      min_daily_amount: 30000000  # 日均成交额>3000万（流动性保障）
+  
+  # 持仓限制
+  position_limit:
+    max_single_weight: 0.05  # 单只≤5%
+    max_credit_risk_weight: 0.10  # 低评级≤10%
+  
+  # 止损设置
+  stop_loss:
+    price_threshold: 95  # 价格跌破95元
+    daily_loss: 3  # 单日亏损3%必须止损
+  
+  # 信用筛查（必须项）
+  credit_filter:
+    min_rating: "AA-"  # 最低评级
+    max_debt_ratio: 80  # 资产负债率≤80%
+    exclude_st: true  # 排除ST标的
+  
+  # 流动性筛选
+  liquidity_filter:
+    min_daily_amount: 30000000  # 日均成交额≥3000万
+  
+  # 因子配置（平衡型）- 仅对漏斗后20-30只计算
+  # 注意：当前使用HV(历史波动率)替代IV，IV接口已预留
+  factors:
+    # 估值类因子 - 双低值（权重40%）
+    dual_low_value:
+      enabled: true
+      weight: 0.40
+      direction: negative  # 负向：越低越好
+      
+    # 动量类因子 - 20日收益率（权重25%）
+    momentum_20d:
+      enabled: true
+      weight: 0.25
+      direction: positive  # 正向：涨得越多越好
+      
+    # 波动率类因子 - 历史波动率HV（权重25%）
+    # HV替代IV方案：使用AKShare历史数据计算20日收益率标准差年化
+    # 优势：无需外部依赖，数据完全自主可控
+    # 后续可升级为IV：接入集思录付费数据获取正股波动率
+    historical_volatility:
+      enabled: true
+      weight: 0.25
+      direction: negative  # 负向：低HV更有利（估值修复空间）
+      data_source: "akshare"  # AKShare历史数据计算
+      lookback_days: 20
+      
+    # 隐含波动率IV（预留接口）
+    # 后续可通过集思录付费数据获取正股波动率，计算更精确的IV
+    implied_volatility:
+      enabled: false  # 当前关闭，保留接口
+      weight: 0.25
+      direction: negative
+      data_source: "jisilu"  # 需集思录付费数据
+      fallback: "historical_volatility"  # IV失败时降级为HV
+      
+    # 风险类因子 - 剩余期限（权重10%）
+    remaining_years:
+      enabled: true
+      weight: 0.10
+      direction: positive  # 正向：剩余期限长更有利于转股
+  
+  # 市场环境自适应权重（震荡市默认）
+  # 当前使用HV，IV升级后调整权重配置
+  market_adaptive:
+    mode: "震荡市"  # 牛市/熊市/震荡市
+    weights:
+      震荡市:
+        dual_low: 0.40
+        momentum: 0.20
+        hv: 0.30
+        remaining: 0.10
+      牛市:
+        dual_low: 0.20
+        momentum: 0.40
+        hv: 0.20
+        remaining: 0.20
+      熊市:
+        dual_low: 0.50
+        momentum: 0.10
+        hv: 0.30
+        remaining: 0.10
+      # IV权重配置（预留）
+      iv_weights:
+        震荡市:
+          dual_low: 0.40
+          momentum: 0.20
+          iv: 0.30
+          remaining: 0.10
+        牛市:
+          dual_low: 0.20
+          momentum: 0.40
+          iv: 0.20
+          remaining: 0.20
+        熊市:
+          dual_low: 0.50
+          momentum: 0.10
+          iv: 0.30
+          remaining: 0.10
+
+# 回测配置
+backtest:
+  start_date: "2018-01-01"
+  end_date: "2024-12-31"
+  initial_capital: 100000
+  commission: 0.001
+
+# 输出配置
+output:
+  report_dir: "reports"
+  daily_report: "daily_report.md"
+  backtest_report: "backtest_report.md"

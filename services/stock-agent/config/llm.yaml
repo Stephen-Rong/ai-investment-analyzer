@@ -1,0 +1,82 @@
+# LLM 配置
+
+providers:
+  moonshot:
+    api_key: ${MOONSHOT_API_KEY}
+    base_url: https://api.moonshot.cn/v1
+    models:
+      - name: kimi-k2.5
+        alias: kimi
+        capabilities: [code, reasoning, long_context]
+        max_tokens: 128000
+        
+  zhipu:
+    api_key: ${ZHIPUAI_API_KEY}
+    models:
+      - name: glm-4-plus
+        alias: glm
+        capabilities: [code, reasoning, tools]
+        max_tokens: 128000
+      - name: glm-4-flash
+        alias: glm-fast
+        capabilities: [simple_tasks]
+        max_tokens: 128000
+        
+  qwen:
+    api_key: ${DASHSCOPE_API_KEY}
+    models:
+      - name: qwen-max
+        alias: qwen
+        capabilities: [reasoning, analysis]
+        max_tokens: 32000
+      - name: qwen-plus
+        alias: qwen-fast
+        capabilities: [simple_tasks]
+        max_tokens: 128000
+      - name: qwen-turbo
+        alias: qwen-cheap
+        capabilities: [simple_tasks]
+        max_tokens: 128000
+        
+  minimax:
+    api_key: ${MINIMAX_API_KEY}
+    group_id: ${MINIMAX_GROUP_ID}
+    models:
+      - name: abab6.5-chat
+        alias: minimax
+        capabilities: [reasoning, code]
+        max_tokens: 245000
+        
+  deepseek:
+    api_key: ${DEEPSEEK_API_KEY}
+    base_url: https://api.deepseek.com
+    models:
+      - name: deepseek-chat
+        alias: deepseek
+        capabilities: [reasoning, code, analysis]
+        max_tokens: 32000
+      - name: deepseek-coder
+        alias: deepseek-coder
+        capabilities: [code, reasoning]
+        max_tokens: 32000
+
+routing:
+  code_generation: 
+    primary: kimi-k2.5
+    fallbacks: [glm-plus, qwen]
+    
+  code_review:
+    primary: glm-plus
+    fallbacks: [qwen, glm-fast]
+    
+  requirement_analysis:
+    primary: qwen-max
+    fallbacks: [glm-plus, kimi-k2.5]
+    
+  simple_tasks:
+    primary: glm-4-flash
+    fallbacks: [qwen-turbo, glm-fast]
+    
+  agent_communication:
+    primary: qwen-turbo
+    fallbacks: [glm-4-flash, glm-fast]

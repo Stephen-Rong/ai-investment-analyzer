@@ -1,0 +1,698 @@
+/* web/bonds.css - 可转债页面样式 - 深色专业金融风 */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+:root {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-card: #1c2128;
+    --bg-card-hover: #252d38;
+    --bg-elevated: #2d333b;
+    
+    --accent-gold: #d4af37;
+    --accent-gold-light: #f4d03f;
+    --accent-cyan: #00d4aa;
+    --accent-cyan-light: #2eeaaa;
+    --accent-blue: #58a6ff;
+    
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #6e7681;
+    
+    --border-default: #30363d;
+    --border-accent: rgba(212, 175, 55, 0.3);
+    
+    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+    --shadow-glow-gold: 0 0 20px rgba(212, 175, 55, 0.15);
+    --shadow-glow-cyan: 0 0 20px rgba(0, 212, 170, 0.15);
+    
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+}
+
+/* 背景 */
+body.bonds-page {
+    background: linear-gradient(145deg, #0d1117 0%, #161b22 50%, #1a1f29 100%) !important;
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    color: var(--text-primary);
+    padding: 0;
+}
+
+body.bonds-page .container { 
+    max-width: 1200px; 
+    margin: 0 auto; 
+    padding: 20px;
+}
+
+/* Header */
+body.bonds-page .header {
+    text-align: center;
+    color: var(--text-primary);
+    padding: 40px 0;
+    position: relative;
+    background: linear-gradient(180deg, rgba(212, 175, 55, 0.05) 0%, transparent 100%);
+    border-radius: var(--radius-lg);
+    margin-bottom: 30px;
+}
+
+body.bonds-page .header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+}
+
+body.bonds-page .header h1 { 
+    font-size: 2.4rem; 
+    margin-bottom: 12px;
+    font-weight: 600;
+    font-family: 'Noto Serif SC', serif;
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+}
+
+body.bonds-page .header p { 
+    font-size: 1rem; 
+    color: var(--text-secondary);
+    font-weight: 300;
+}
+
+/* 刷新按钮 */
+body.bonds-page .refresh-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.1) 100%);
+    border: 1px solid var(--border-accent);
+    color: var(--accent-gold);
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all var(--transition-normal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.bonds-page .refresh-btn:hover { 
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.3) 0%, rgba(212, 175, 55, 0.2) 100%);
+    box-shadow: var(--shadow-glow-gold);
+    transform: translateY(-2px);
+}
+
+body.bonds-page .refresh-btn.loading { 
+    opacity: 0.6; 
+    pointer-events: none; 
+}
+
+body.bonds-page .refresh-msg {
+    position: absolute;
+    top: 65px;
+    right: 20px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    display: none;
+    z-index: 100;
+    border: 1px solid var(--border-default);
+}
+
+/* Navigation Bar */
+body .nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 24px;
+    padding: 16px 24px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+}
+
+body .nav-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all var(--transition-normal);
+    font-family: inherit;
+}
+
+body .nav-btn:hover { 
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+}
+
+body .nav-btn.active { 
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(0, 212, 170, 0.1) 100%);
+    color: var(--accent-gold);
+    border-color: var(--border-accent);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+/* Section */
+body.bonds-page .section { 
+    display: none; 
+    animation: fadeIn 0.3s ease;
+}
+
+body.bonds-page .section.active { 
+    display: block; 
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+body.bonds-page .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+body.bonds-page .section-title {
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    font-family: 'Noto Serif SC', serif;
+    position: relative;
+    padding-left: 16px;
+}
+
+body.bonds-page .section-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 70%;
+    background: linear-gradient(180deg, var(--accent-gold), var(--accent-cyan));
+    border-radius: 2px;
+}
+
+/* Cards Grid */
+body.bonds-page .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+body.bonds-page .card {
+    background: linear-gradient(145deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-card);
+    transition: all var(--transition-normal);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+body.bonds-page .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-cyan));
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+body.bonds-page .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-accent);
+    box-shadow: var(--shadow-card), var(--shadow-glow-gold);
+}
+
+body.bonds-page .card:hover::before {
+    opacity: 1;
+}
+
+body.bonds-page .card h3 {
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    margin-bottom: 12px;
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 600;
+}
+
+body.bonds-page .card p { 
+    color: var(--text-secondary); 
+    line-height: 1.6; 
+    font-size: 0.95rem;
+}
+
+body.bonds-page .card .tag {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin-top: 16px;
+    font-weight: 500;
+}
+body.bonds-page .tag.dual-low { background: rgba(88, 166, 255, 0.15); color: var(--accent-blue); }
+body.bonds-page .tag.allotment { background: rgba(0, 212, 170, 0.15); color: var(--accent-cyan); }
+body.bonds-page .tag.progress { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+body.bonds-page .tag.hunting { background: rgba(236, 72, 153, 0.15); color: #ec4899; }
+body.bonds-page .tag.redemption { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+body.bonds-page .tag.multi-factor { background: rgba(34, 211, 238, 0.15); color: #22d3ee; }
+
+/* Strategy Card */
+body.bonds-page .strategy-card,
+body.bonds-page .collapsible-card,
+body.bonds-page .exposure-summary,
+body.bonds-page .trading-plan {
+    background: linear-gradient(145deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: all var(--transition-normal);
+}
+
+body.bonds-page .strategy-card:hover,
+body.bonds-page .collapsible-card:hover {
+    border-color: var(--border-accent);
+}
+
+body.bonds-page .strategy-card h4,
+body.bonds-page .exposure-summary h4,
+body.bonds-page .trading-plan h4 {
+    color: var(--accent-gold);
+    margin-bottom: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-default);
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 600;
+}
+
+/* Collapsible */
+body.bonds-page .collapsible-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    cursor: pointer;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+    border: 1px solid var(--border-default);
+}
+
+body.bonds-page .collapsible-header:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-accent);
+}
+
+body.bonds-page .collapsible-header h4 {
+    margin: 0;
+    color: var(--text-primary);
+    padding-bottom: 0;
+    border-bottom: none;
+    font-family: 'Noto Serif SC', serif;
+}
+
+body.bonds-page .toggle-icon {
+    color: var(--accent-gold);
+    font-size: 12px;
+    transition: transform var(--transition-normal);
+}
+
+body.bonds-page .collapsible-card.expanded .toggle-icon {
+    transform: rotate(180deg);
+}
+
+body.bonds-page .collapsible-content {
+    display: none;
+    padding: 20px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-top: none;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+body.bonds-page .collapsible-card.expanded .collapsible-content {
+    display: block;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Data Table */
+body.bonds-page .data-table {
+    overflow-x: auto;
+}
+
+body.bonds-page .data-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+body.bonds-page .data-table th {
+    background: var(--bg-elevated);
+    color: var(--accent-gold);
+    padding: 14px 12px;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 2px solid var(--accent-gold);
+    font-family: 'Noto Sans SC', sans-serif;
+}
+
+body.bonds-page .data-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-default);
+    color: var(--text-secondary);
+}
+
+body.bonds-page .data-table tr:hover td { 
+    background: var(--bg-card-hover); 
+}
+
+body.bonds-page .data-table tr:hover td:first-child {
+    border-left: 2px solid var(--accent-gold);
+}
+
+/* Exposure Table */
+body.bonds-page .exposure-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+body.bonds-page .exposure-table th, 
+body.bonds-page .exposure-table td {
+    padding: 12px;
+    text-align: center;
+    border: 1px solid var(--border-default);
+}
+
+body.bonds-page .exposure-table th {
+    background: var(--bg-elevated);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+body.bonds-page .exposure-table .total-row {
+    background: rgba(212, 175, 55, 0.1);
+    font-weight: 600;
+}
+
+body.bonds-page .exposure-note {
+    margin: 16px 0 0 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 12px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent-cyan);
+}
+
+/* Info Section */
+body.bonds-page .info-section {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.8;
+    padding: 16px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius-sm);
+}
+
+body.bonds-page .info-section h5 {
+    color: var(--accent-cyan);
+    margin: 16px 0 10px 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+body.bonds-page .info-section ul {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+
+body.bonds-page .info-section li {
+    margin: 6px 0;
+    color: var(--text-muted);
+}
+
+body.bonds-page .info-section li strong {
+    color: var(--text-secondary);
+}
+
+/* Plan Detail */
+body.bonds-page .plan-detail {
+    display: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.8;
+    padding: 16px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius-sm);
+    margin-top: 12px;
+}
+
+body.bonds-page .plan-detail p {
+    margin: 8px 0;
+}
+
+body.bonds-page .plan-item.expanded .plan-detail {
+    display: block;
+    animation: slideDown 0.3s ease;
+}
+
+body.bonds-page .plan-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13px;
+}
+
+body.bonds-page .plan-table th, 
+body.bonds-page .plan-table td {
+    padding: 10px;
+    text-align: center;
+    border: 1px solid var(--border-default);
+}
+
+body.bonds-page .plan-table th {
+    background: var(--bg-card);
+    color: var(--accent-cyan);
+}
+
+/* Disclaimer */
+body.bonds-page .disclaimer {
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: rgba(245, 158, 11, 0.1);
+    border-radius: var(--radius-md);
+    border-left: 4px solid #f59e0b;
+    font-size: 12px;
+    color: #f59e0b;
+    line-height: 1.6;
+}
+
+body.bonds-page .disclaimer p {
+    margin: 0;
+    color: #f59e0b;
+}
+
+/* Empty State */
+body.bonds-page .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+
+body.bonds-page .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+
+/* Status */
+body.bonds-page .status {
+    margin-top: 40px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    padding: 24px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+}
+
+body.bonds-page .status .version {
+    display: inline-block;
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--accent-gold);
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-top: 12px;
+    font-size: 0.85rem;
+}
+
+/* Strategy Desc */
+body.bonds-page .strategy-desc {
+    color: var(--text-primary);
+    font-size: 14px;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(0, 212, 170, 0.05) 100%);
+    border-radius: var(--radius-sm);
+    border-left: 4px solid var(--accent-gold);
+}
+
+body.bonds-page .strategy-desc strong {
+    color: var(--accent-gold-light);
+}
+
+/* Filter Hint */
+body.bonds-page .filter-hint {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius-sm);
+    display: inline-block;
+    line-height: 1.6;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    body .header h1 { font-size: 1.6rem; }
+    body .grid { grid-template-columns: 1fr; }
+    body .nav-bar { gap: 6px; padding: 12px; }
+    body .nav-btn { padding: 8px 14px; font-size: 0.8rem; }
+    body .header { padding: 30px 0; }
+    body .card { padding: 20px; }
+}
+
+/* Scoring Table */
+body.bonds-page .scoring-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+body.bonds-page .scoring-table th,
+body.bonds-page .scoring-table td {
+    padding: 10px 8px;
+    border: 1px solid var(--border-default);
+    text-align: left;
+}
+
+body.bonds-page .scoring-table th {
+    background: var(--bg-elevated);
+    color: var(--accent-gold);
+    font-weight: 600;
+}
+
+body.bonds-page .scoring-table td {
+    color: var(--text-secondary);
+}
+
+body.bonds-page .scoring-table tr:hover td {
+    background: var(--bg-card-hover);
+}
+
+/* Info Boxes */
+body.bonds-page .info-box {
+    padding: 12px;
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    border-left: 4px solid;
+}
+
+body.bonds-page .info-box-green {
+    background: rgba(34, 197, 94, 0.15);
+    border-left-color: #22c55e;
+    color: var(--text-secondary);
+}
+
+body.bonds-page .info-box-blue {
+    background: rgba(59, 130, 246, 0.15);
+    border-left-color: #3b82f6;
+    color: var(--text-secondary);
+}
+
+body.bonds-page .info-box-orange {
+    background: rgba(245, 158, 11, 0.15);
+    border-left-color: #f59e0b;
+    color: var(--text-secondary);
+}
+
+body.bonds-page .info-box-purple {
+    background: rgba(168, 85, 247, 0.15);
+    border-left-color: #a855f7;
+    color: var(--text-secondary);
+}
+
+body.bonds-page .info-box-cyan {
+    background: rgba(6, 182, 212, 0.15);
+    border-left-color: #06b6d4;
+    color: var(--text-secondary);
+}
+
+/* Plan Item Header */
+body.bonds-page .plan-item-header {
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    transition: all var(--transition-fast);
+}
+
+body.bonds-page .plan-item-header:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-accent);
+}
+
+body.bonds-page .plan-item-header h5 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-primary);
+}
+
+body.bonds-page .plan-item-header .toggle-icon {
+    color: var(--accent-gold);
+    font-size: 12px;
+}

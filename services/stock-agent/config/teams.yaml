@@ -1,0 +1,217 @@
+# Teams 注册配置
+
+teams:
+  dev-agent-team:
+    name: Dev Agent Team
+    description: 程序开发团队
+    
+    agents:
+      - pm
+      - architect
+      - developer
+      - tester
+      - reviewer
+    
+    handoff_rules:
+      planner:
+        suggest_next: [developer, pm, architect]
+      pm:
+        suggest_next: [architect, developer]
+      architect:
+        suggest_next: [developer]
+      developer:
+        suggest_next: [tester, reviewer]
+      tester:
+        suggest_next: [reviewer, developer]
+      reviewer:
+        suggest_next: [END, developer]
+    
+    llm_weight: 0.3
+    
+    notification:
+      enabled: false
+      # status_chat_ids:  # 可添加飞书群ID用于通知
+
+  stock-agent-team:
+    name: Stock Agent Team
+    description: 股票分析团队 - 确定性Workflow
+    
+    agents:
+      - coordinator
+      - data_collector
+      - fundamental_analyst
+      - technical_analyst
+      - sentiment_analyst
+      - industry_researcher
+      - macro_analyst
+      - quant_strategist
+      - risk_assessor
+      - reporter
+    
+    # Agent 交接规则
+    handoff_rules:
+      coordinator:
+        suggest_next: [data_collector]
+      data_collector:
+        suggest_next: [fundamental_analyst, technical_analyst, sentiment_analyst, industry_researcher, macro_analyst]
+      fundamental_analyst:
+        suggest_next: [risk_assessor]
+      technical_analyst:
+        suggest_next: [risk_assessor]
+      sentiment_analyst:
+        suggest_next: [risk_assessor]
+      industry_researcher:
+        suggest_next: [risk_assessor]
+      macro_analyst:
+        suggest_next: [risk_assessor]
+      quant_strategist:
+        suggest_next: [risk_assessor]
+      risk_assessor:
+        suggest_next: [reporter]
+      reporter:
+        suggest_next: [END]
+    
+    # 硬编码的确定性Workflow流程
+    hardcoded_workflow:
+      # 快速分析: 串行
+      quick:
+        phases:
+          - name: phase1
+            agents: [coordinator]
+            next: phase2
+          - name: phase2
+            agents: [data_collector]
+            next: phase3
+          - name: phase3
+            agents: [fundamental_analyst]
+            next: phase4
+          - name: phase4
+            agents: [risk_assessor]
+            next: phase5
+          - name: phase5
+            agents: [reporter]
+            next: END
+      
+      # 简单分析: 2个agent并行
+      simple:
+        phases:
+          - name: phase1
+            agents: [coordinator]
+            next: phase2
+          - name: phase2
+            agents: [data_collector]
+            next: phase3
+          - name: phase3
+            agents: [fundamental_analyst, technical_analyst]
+            next: phase4
+          - name: phase4
+            agents: [risk_assessor]
+            next: phase5
+          - name: phase5
+            agents: [reporter]
+            next: END
+      
+      # 详细分析: 2+3并行
+      detailed:
+        phases:
+          - name: phase1
+            agents: [coordinator]
+            next: phase2
+          - name: phase2
+            agents: [data_collector]
+            next: phase3
+          - name: phase3
+            agents: [macro_analyst, industry_researcher]
+            next: phase4
+          - name: phase4
+            agents: [fundamental_analyst, technical_analyst, sentiment_analyst]
+            next: phase5
+          - name: phase5
+            agents: [risk_assessor]
+            next: phase6
+          - name: phase6
+            agents: [reporter]
+            next: END
+      
+      # 深入/全面分析: 2+3+1并行
+      deep:
+        phases:
+          - name: phase1
+            agents: [coordinator]
+            next: phase2
+          - name: phase2
+            agents: [data_collector]
+            next: phase3
+          - name: phase3
+            agents: [macro_analyst, industry_researcher]
+            next: phase4
+          - name: phase4
+            agents: [fundamental_analyst, technical_analyst, sentiment_analyst]
+            next: phase5
+          - name: phase5
+            agents: [quant_strategist]
+            next: phase6
+          - name: phase6
+            agents: [risk_assessor]
+            next: phase7
+          - name: phase7
+            agents: [reporter]
+            next: END
+    
+    # 根据关键词匹配分析模式
+    analysis_mode_matching:
+      quick: ["快速", "quick"]
+      simple: ["简单", "simple"]
+      detailed: ["详细", "全面", "detailed"]
+      deep: ["深入", "深度", "deep", "comprehensive"]
+    
+    # 分析模式对应的实时数据 TTL 配置（单位：秒）
+    analysis_mode_ttl:
+      quick: 480       # 8分钟
+      simple: 720      # 12分钟
+      detailed: 960    # 16分钟
+      deep: 1200       # 20分钟
+      default: 720     # 12分钟
+    
+    # 错误处理规则
+    error_handling:
+      # agent失败处理
+      agent_failure:
+        strategy: "continue"  # 失败后继续，不阻塞workflow
+        retry: 1  # 重试1次
+      
+      # 数据缺失处理
+      data_missing:
+        strategy: "graceful_degradation"  # 降级处理
+        # 分析agents使用旧数据或标注缺失
+        agent_action: "use_available_data_or_mark_missing"
+      
+      # cache过期处理
+      cache_expired:
+        strategy: "refresh"  # 过期则刷新
+        fallback: "use_stale_data"  # 刷新失败则使用旧数据
+    
+    # 默认模式
+    default_mode: quick
+    
+    llm_weight: 0.0
+    
+    notification:
+      enabled: false
+      reply_to_source: true
+      reply_to_source_events:
+        - team_completed
+      # status_chat_ids:  # 可添加飞书群ID用于通知
+      events:
+        team_started: true
+        team_completed: true
+        agent_started: true
+        agent_completed: true
+        agent_failed: true
+        agent_handoff: true
+      format:
+        include_duration: true
+        include_details: true
+        include_token_usage: false
+
+default_team: stock-agent-team

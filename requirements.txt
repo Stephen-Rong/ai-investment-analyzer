@@ -1,0 +1,42 @@
+# AI Investment Analyzer Dependencies
+
+# LangChain + LangGraph 核心
+langchain>=0.2.0
+langchain-community>=0.0.20
+langchain-experimental>=0.0.50
+langgraph>=0.1.0
+langgraph-checkpoint-sqlite>=0.0.1
+
+# 国内大模型 SDK
+zhipuai>=2.0.0
+dashscope>=1.14.0
+
+# 向量存储
+chromadb>=0.4.0
+
+# HTTP API
+fastapi>=0.109.0
+uvicorn>=0.27.0
+httpx>=0.26.0
+
+# WebSocket
+websockets>=12.0
+
+# 金融数据源
+akshare>=1.18.0
+efinance>=0.5.0
+
+# 数据处理
+pandas>=2.0.0
+numpy>=1.24.0
+
+# 工具
+pyyaml>=6.0
+pydantic>=2.0
+python-dotenv>=1.0.0
+aiosqlite>=0.19.0
+nest-asyncio>=1.5.0
+
+# 可选: 网络搜索
+# duckduckgo-search>=4.0.0
+# beautifulsoup4>=4.12.0

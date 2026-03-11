@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股票智能分析 - 统一投资助理</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../stocks.css">
+</head>
+<body>
+    <div class="container">
+        <div class="nav-bar">
+            <a href="../index.html" class="nav-btn">🏠 首页</a>
+            <a href="index.html" class="nav-btn active">📈 股票分析</a>
+            <a href="watchlist.html" class="nav-btn">⭐ 自选股</a>
+            <a href="news.html" class="nav-btn">📰 最新新闻</a>
+            <a href="../bonds/index.html" class="nav-btn">💎 可转债</a>
+        </div>
+        
+        <div class="header">
+            <h1>股票智能分析</h1>
+            <p>10-Agent AI深度分析团队，支持A股/港股通</p>
+        </div>
+        
+        <div class="input-group">
+            <input type="text" id="stock-input" placeholder="输入股票代码或名称，如：601398、贵州茅台、H00700">
+            <button class="btn" id="analyze-btn">开始分析</button>
+        </div>
+        
+        <div style="margin: 20px 0;">
+            <p style="margin-bottom: 10px; color: #a0a0a0;">选择分析模式：</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="radio" name="analysis-mode" value="quick" checked>
+                    <span style="color: #fff;">⚡ 快速分析</span>
+                    <span style="color: #666; font-size: 0.85rem;">(约4分钟)</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="radio" name="analysis-mode" value="simple">
+                    <span style="color: #fff;">📊 简单分析</span>
+                    <span style="color: #666; font-size: 0.85rem;">(约6分钟)</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="radio" name="analysis-mode" value="detailed">
+                    <span style="color: #fff;">📋 详细分析</span>
+                    <span style="color: #666; font-size: 0.85rem;">(约8分钟)</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="radio" name="analysis-mode" value="deep">
+                    <span style="color: #fff;">🔬 深入分析</span>
+                    <span style="color: #666; font-size: 0.85rem;">(约10分钟)</span>
+                </label>
+            </div>
+        </div>
+        
+        <div id="progress-section" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            <p class="progress-text" id="progress-text">准备中...</p>
+            <div id="agent-progress" style="margin-top: 15px;"></div>
+        </div>
+        
+        <div id="result-section" style="display: none;">
+            <div class="success" id="result-summary"></div>
+            <button class="btn" onclick="viewReport()">查看完整报告</button>
+            <button class="btn btn-secondary" onclick="resetAnalysis()">重新分析</button>
+        </div>
+        
+        <div class="status-section" style="margin-top: 30px;">
+            <h3>最近分析</h3>
+            <p style="color: #a0a0a0;">分析完成后，点击"查看完整报告"可在新页面查看详细分析</p>
+        </div>
+    </div>
+    
+    <script src="../config.js"></script>
+    <script src="../app.js"></script>
+    <script src="stocks.js"></script>
+    <script>
+        document.getElementById('analyze-btn').addEventListener('click', startAnalysis);
+    </script>
+</body>
+</html>

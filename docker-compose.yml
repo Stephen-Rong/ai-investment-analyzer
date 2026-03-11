@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  stock-agent:
+    build:
+      context: ./services/stock-agent
+      dockerfile: ../Dockerfile.stock
+    ports:
+      - "8081:8081"
+    env_file:
+      - .env
+    volumes:
+      - ./data/stock-agent:/app/data
+      - ./services/stock-agent/logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  bond-api:
+    build:
+      context: ./services/convertible-bond-api
+      dockerfile: ../Dockerfile.bond
+    ports:
+      - "8082:8082"
+    volumes:
+      - ./data/convertible-bond:/app/data
+      - ./services/convertible-bond-api/logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # RSSHub 新闻服务 (可选)
+  # 使用: docker-compose --profile rsshub up -d
+  rsshub:
+    image: diygod/rsshub
+    container_name: rsshub
+    ports:
+      - "1200:1200"
+    environment:
+      - PORT=1200
+      - PUPPETEER_LAUNCH_OPTIONS--no-sandbox=true
+    restart: unless-stopped
+    profiles:
+      - rsshub
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:1200/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  web:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+networks:
+  default:
+    name: mas-network

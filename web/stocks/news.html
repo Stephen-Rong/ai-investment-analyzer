@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>最新新闻 - 统一投资助理</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../news.css">
+</head>
+<body>
+    <div class="container">
+        <div class="nav-bar">
+            <a href="../index.html" class="nav-btn">🏠 首页</a>
+            <a href="index.html" class="nav-btn">📈 股票分析</a>
+            <a href="watchlist.html" class="nav-btn">⭐ 自选股</a>
+            <a href="news.html" class="nav-btn active">📰 最新新闻</a>
+            <a href="../bonds/index.html" class="nav-btn">💎 可转债</a>
+        </div>
+        
+        <div class="header">
+            <h1>最新新闻</h1>
+            <p>实时追踪市场动态，把握投资机会</p>
+        </div>
+        
+        <div class="news-tabs">
+            <button class="news-tab active" data-type="macro">📊 宏观新闻</button>
+            <button class="news-tab" data-type="industry">🏭 行业新闻</button>
+            <button class="news-tab" data-type="watchlist">⭐ 自选股</button>
+            <button class="news-tab" data-type="all">📰 全部新闻</button>
+        </div>
+        
+        <div class="news-actions">
+            <span class="news-count" id="news-count">加载中...</span>
+            <button class="refresh-btn" id="refresh-btn" onclick="refreshNews()">
+                <span class="refresh-icon">🔄</span>
+                <span>刷新</span>
+            </button>
+        </div>
+        
+        <div class="news-list" id="news-list">
+            <div class="empty-state">
+                <div class="loading-spinner"></div>
+                <p>正在加载新闻...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 新闻详情弹窗 -->
+    <div class="modal-overlay" id="news-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">新闻标题</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-meta">
+                    <span id="modal-source">来源</span>
+                    <span id="modal-time">时间</span>
+                    <span id="modal-symbol"></span>
+                </div>
+                <div class="modal-content-text" id="modal-content">内容</div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()">关闭</button>
+                <a class="modal-btn modal-btn-primary" id="modal-link" href="#" target="_blank">
+                    阅读原文
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../config.js"></script>
+    <script src="../app.js"></script>
+    <script src="news.js"></script>
+</body>
+</html>

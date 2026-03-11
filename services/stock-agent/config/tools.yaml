@@ -1,0 +1,88 @@
+# 工具注册表
+
+tools:
+  file:
+    read_file:
+      class: src.tools.file_tools.ReadFileTool
+      tags: [file, read, code]
+      description: 读取文件内容
+      
+    write_file:
+      class: src.tools.file_tools.WriteFileTool
+      tags: [file, write, code]
+      description: 写入文件
+      
+    edit_file:
+      class: src.tools.file_tools.EditFileTool
+      tags: [file, edit, code]
+      description: 编辑文件
+      
+    list_dir:
+      class: src.tools.file_tools.ListDirTool
+      tags: [file, directory]
+      description: 列出目录内容
+      
+  search:
+    search_code:
+      class: src.tools.file_tools.SearchCodeTool
+      tags: [search, code]
+      description: 搜索代码
+      
+    grep:
+      class: src.tools.file_tools.GrepTool
+      tags: [search, code]
+      description: 正则搜索
+      
+  git:
+    git_status:
+      class: src.tools.git_tools.GitStatusTool
+      tags: [git, status]
+      description: Git 状态
+      
+    git_diff:
+      class: src.tools.git_tools.GitDiffTool
+      tags: [git, diff]
+      description: Git 差异
+      
+    git_commit:
+      class: src.tools.git_tools.GitCommitTool
+      tags: [git, commit]
+      description: Git 提交
+      
+    git_branch:
+      class: src.tools.git_tools.GitBranchTool
+      tags: [git, branch]
+      description: Git 分支
+      
+  execution:
+    run_code:
+      class: src.tools.code_tools.RunCodeTool
+      tags: [execute, code, sandbox]
+      description: 在沙箱中执行代码
+      
+    sandbox_exec:
+      class: src.tools.code_tools.SandboxExecTool
+      tags: [execute, sandbox]
+      description: 沙箱命令执行
+      
+  web:
+    web_search:
+      class: src.tools.web_tools.WebSearchTool
+      tags: [web, search, research]
+      description: 网络搜索
+      
+    web_fetch:
+      class: src.tools.web_tools.WebFetchTool
+      tags: [web, fetch, read]
+      description: 获取网页内容
+      
+  analysis:
+    lint:
+      class: src.tools.code_tools.LintTool
+      tags: [analyze, lint, quality]
+      description: 代码检查
+      
+    test_runner:
+      class: src.tools.code_tools.TestRunnerTool
+      tags: [test, execute]
+      description: 运行测试

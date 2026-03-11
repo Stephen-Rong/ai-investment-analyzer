@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可转债套利分析系统</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../bonds.css">
+</head>
+<body class="bonds-page">
+    <div class="container">
+        <div class="nav-bar">
+            <a href="../index.html" class="nav-btn">🏠 首页</a>
+            <a href="../stocks/index.html" class="nav-btn">📈 股票分析</a>
+            <a href="../stocks/watchlist.html" class="nav-btn">⭐ 自选股</a>
+            <a href="../stocks/news.html" class="nav-btn">📰 最新新闻</a>
+            <a href="index.html" class="nav-btn active">💎 可转债</a>
+        </div>
+        
+        <div class="header">
+            <button class="refresh-btn" onclick="refreshCurrentData()">🔄 刷新数据</button>
+            <div class="refresh-msg" id="refreshMsg"></div>
+            <h1>可转债套利分析系统</h1>
+            <p>基于多因子量化策略的可转债投资分析平台</p>
+        </div>
+        
+        <!-- Navigation Bar -->
+        <div class="nav-bar" id="navBar">
+            <button class="nav-btn active" data-page="home">🏠 首页</button>
+            <button class="nav-btn" data-page="dual-low">📊 双低轮动</button>
+            <button class="nav-btn" data-page="allotment">💰 配售套利</button>
+            <button class="nav-btn" data-page="progress">📈 发行进度</button>
+            <button class="nav-btn" data-page="stock-hunting">🎯 抢权博弈</button>
+            <button class="nav-btn" data-page="redemption">⚔️ 强赎博弈</button>
+            <button class="nav-btn" data-page="multi-factor">🧮 多因子策略</button>
+        </div>
+        
+        <!-- Home Section -->
+        <div class="section active" id="homeSection">
+            <div class="grid">
+                <div class="card" data-page="dual-low">
+                    <h3>📊 双低轮动信号</h3>
+                    <p>保守/平衡/激进三种方案对比，选出双低值最优的转债</p>
+                    <span class="tag dual-low">三种方案</span>
+                </div>
+                
+                <div class="card" data-page="allotment">
+                    <h3>💰 配售套利机会</h3>
+                    <p>分析配售机会，计算预期收益率和每股配售额</p>
+                    <span class="tag allotment">套利策略</span>
+                </div>
+                
+                <div class="card" data-page="progress">
+                    <h3>📈 发行进度监控</h3>
+                    <p>追踪待发转债进度，预测上市时间和发行规模</p>
+                    <span class="tag progress">进度监控</span>
+                </div>
+                
+                <div class="card" data-page="stock-hunting">
+                    <h3>🎯 纯正股抢权博弈</h3>
+                    <p>分析抢权机会，评估正股配债价值和安全边际</p>
+                    <span class="tag hunting">抢权策略</span>
+                </div>
+                
+                <div class="card" data-page="redemption">
+                    <h3>⚔️ 强赎博弈策略</h3>
+                    <p>监控强赎触发进度，识别博弈机会和风险</p>
+                    <span class="tag redemption">强赎监控</span>
+                </div>
+                
+                <div class="card" data-page="multi-factor">
+                    <h3>🧮 可转债量化多因子策略</h3>
+                    <p>多因子综合评分，选出最优转债组合</p>
+                    <span class="tag multi-factor">量化策略</span>
+                </div>
+            </div>
+            
+            <div class="status">
+                <p>定时任务: 每日 11:00 午间 / 16:30 收盘 / 18:00 策略</p>
+                <div class="version">Version 2.0.0 (FastAPI)</div>
+                <div class="disclaimer" style="margin-top:15px;">
+                    <p><strong>免责声明</strong>: 本页面所有数据和分析仅供参考，不构成任何投资建议。投资者据此操作，风险自担。过往业绩不代表未来表现。</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dual Low Section -->
+        <div class="section" id="dualLowSection">
+            <div class="section-header">
+                <h2 class="section-title">📊 双低轮动信号</h2>
+            </div>
+            <div id="dualLowContent">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+        
+        <!-- Allotment Section -->
+        <div class="section" id="allotmentSection">
+            <div class="section-header">
+                <h2 class="section-title">💰 配售套利机会</h2>
+            </div>
+            <div id="allotmentContent">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+        
+        <!-- Progress Section -->
+        <div class="section" id="progressSection">
+            <div class="section-header">
+                <h2 class="section-title">📈 发行进度监控</h2>
+            </div>
+            <div id="progressContent">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+        
+        <!-- Stock Hunting Section -->
+        <div class="section" id="stockHuntingSection">
+            <div class="section-header">
+                <h2 class="section-title">🎯 纯正股抢权博弈</h2>
+            </div>
+            <div id="stockHuntingContent">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+        
+        <!-- Redemption Section -->
+        <div class="section" id="redemptionSection">
+            <div class="section-header">
+                <h2 class="section-title">⚔️ 强赎博弈策略</h2>
+            </div>
+            <div id="redemptionContent">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+        
+        <!-- Multi Factor Section -->
+        <div class="section" id="multiFactorSection">
+            <div class="section-header">
+                <h2 class="section-title">🧮 多因子策略</h2>
+            </div>
+            <div id="multiFactorContent">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../config.js"></script>
+    <script>
+        console.log('Page loaded');
+        
+        let currentPage = 'home';
+        const cache = {};
+        
+        function showMsg(msg, isError = false) {
+            const el = document.getElementById('refreshMsg');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.display = 'block';
+            el.style.background = isError ? 'rgba(200,0,0,0.8)' : 'rgba(0,0,0,0.7)';
+            setTimeout(() => { el.style.display = 'none'; }, 3000);
+        }
+        
+        function navigateTo(page) {
+            console.log('Navigating to:', page);
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-page') === page) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            
+            const sectionMap = {
+                'home': 'homeSection',
+                'dual-low': 'dualLowSection',
+                'allotment': 'allotmentSection',
+                'progress': 'progressSection',
+                'stock-hunting': 'stockHuntingSection',
+                'redemption': 'redemptionSection',
+                'multi-factor': 'multiFactorSection'
+            };
+            
+            const sectionId = sectionMap[page];
+            if (sectionId) {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    section.classList.add('active');
+                    currentPage = page;
+                    loadPageData(page);
+                }
+            }
+        }
+        
+        function initNavButtons() {
+            // Nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const page = this.getAttribute('data-page');
+                    navigateTo(page);
+                });
+            });
+            
+            // Cards
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const page = this.getAttribute('data-page');
+                    if (page) navigateTo(page);
+                });
+            });
+        }
+        
+        function handleHashChange() {
+            const hash = location.hash.replace('#/', '').replace('#', '') || 'home';
+            navigateTo(hash);
+        }
+        
+        window.addEventListener('hashchange', handleHashChange);
+        
+        async function refreshCurrentData() {
+            console.log('Refresh clicked, currentPage:', currentPage);
+            if (currentPage === 'home') {
+                showMsg('首页无需刷新');
+                return;
+            }
+            
+            const btn = document.querySelector('.refresh-btn');
+            if (btn) {
+                btn.classList.add('loading');
+                btn.textContent = '⏳ 刷新中...';
+            }
+            showMsg('正在刷新...');
+            
+            try {
+                delete cache[currentPage];
+                await loadPageData(currentPage, true);
+                showMsg('✅ 刷新成功');
+            } catch (e) {
+                showMsg('❌ 刷新失败: ' + e.message, true);
+            } finally {
+                if (btn) {
+                    btn.classList.remove('loading');
+                    btn.textContent = '🔄 刷新数据';
+                }
+            }
+        }
+        
+        // Map page name to element ID
+        function getContentId(page) {
+            const map = {
+                'home': 'homeContent',
+                'dual-low': 'dualLowContent',
+                'allotment': 'allotmentContent',
+                'progress': 'progressContent',
+                'stock-hunting': 'stockHuntingContent',
+                'redemption': 'redemptionContent',
+                'multi-factor': 'multiFactorContent'
+            };
+            return map[page] || page + 'Content';
+        }
+        
+        async function loadPageData(page, forceRefresh = false) {
+            const apis = {
+                'dual-low': { url: API_CONFIG.BONDS.STRATEGY('dual-low'), key: 'dual_low' },
+                'allotment': { url: API_CONFIG.BONDS.STRATEGY('allotment'), key: 'allotment' },
+                'progress': { url: API_CONFIG.BONDS.STRATEGY('progress'), key: 'progress' },
+                'stock-hunting': { url: API_CONFIG.BONDS.STRATEGY('stock-hunting'), key: 'stock_hunting' },
+                'redemption': { url: API_CONFIG.BONDS.STRATEGY('redemption'), key: 'redemption' },
+                'multi-factor': { url: API_CONFIG.BONDS.STRATEGY('multi-factor'), key: 'multi_factor' }
+            };
+            
+            if (page === 'home' || !apis[page]) return;
+            
+            const config = apis[page];
+            
+            if (!forceRefresh) {
+                const cached = cache[page];
+                if (cached) {
+                    renderPage(page, cached);
+                    return;
+                }
+            }
+            
+            try {
+                const url = forceRefresh 
+                    ? config.url + '?force_refresh=true&t=' + Date.now() 
+                    : config.url;
+                console.log('Fetching:', url);
+                const response = await fetch(url);
+                console.log('Response:', response.status, response.statusText);
+                const data = await response.json();
+                console.log('Data received:', data);
+                
+                cache[page] = data;
+                renderPage(page, data);
+            } catch (e) {
+                console.error('Load error:', e);
+                document.getElementById(getContentId(page)).innerHTML = 
+                    `<div class="empty-state">加载失败: ${e.message}</div>`;
+            }
+        }
+        
+        function renderPage(page, data) {
+            const container = document.getElementById(getContentId(page));
+            
+            const renderers = {
+                'dual-low': () => renderDualLow(data, container),
+                'allotment': () => renderAllotment(data, container),
+                'progress': () => renderProgress(data, container),
+                'stock-hunting': () => renderStockHunting(data, container),
+                'redemption': () => renderRedemption(data, container),
+                'multi-factor': () => renderMultiFactor(data, container)
+            };
+            
+            if (renderers[page]) renderers[page]();
+        }
+        
+        function getDisclaimer() {
+            return `<div class="disclaimer">
+                <p><strong>免责声明</strong>: 本页面所有数据和分析仅供参考，不构成任何投资建议。投资者据此操作，风险自担。过往业绩不代表未来表现。</p>
+            </div>`;
+        }
+        
+        function renderDualLow(data, container) {
+            if (!data || Object.keys(data).length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无数据</div>';
+                return;
+            }
+            
+            const runTime = data.run_time || '';
+            let html = `<div style="margin-bottom:15px;"><p style="color:#fff;font-size:0.9rem;background:rgba(0,0,0,0.2);padding:8px 12px;border-radius:8px;display:inline-block;">📅 数据生成时间: ${runTime}</p></div>`;
+            
+            // Data structure: scenarios.conservative.selections
+            const scenariosData = data.scenarios || data;
+            const scenarios = ['conservative', 'balanced', 'aggressive'];
+            const labels = { conservative: '保守方案', balanced: '平衡方案', aggressive: '激进方案' };
+            
+            scenarios.forEach(s => {
+                const scenarioData = scenariosData[s];
+                if (!scenarioData) return;
+                
+                const result = scenarioData.selections || scenarioData;
+                if (!result || !result.length) return;
+                
+                const stats = scenarioData.stats || {};
+                const count = stats.count || result.length;
+                const avgDualLow = stats.avg_dual_low ? stats.avg_dual_low.toFixed(2) : '-';
+                const avgPremium = stats.avg_premium ? stats.avg_premium.toFixed(2) + '%' : '-';
+                const avgPrice = stats.avg_price ? stats.avg_price.toFixed(2) : '-';
+                const totalAmount = stats.total_amount ? (stats.total_amount / 10000).toFixed(0) + '万' : '-';
+                
+                html += `<div class="collapsible-card">
+                    <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                        <div>
+                            <h4>${scenarioData.scenario_name || labels[s]} (选出 ${count} 只)</h4>
+                            <p style="color:#666;font-size:0.85rem;margin:5px 0 0 0;">${scenarioData.scenario_desc || ''}</p>
+                            <p style="color:#1976d2;font-size:0.8rem;margin:5px 0 0 0;">
+                                📊 组合统计: 平均双低值=${avgDualLow}, 平均溢价率=${avgPremium}, 平均价格=${avgPrice}, 总成交额=${totalAmount}
+                            </p>
+                        </div>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="collapsible-content">
+                    <div class="data-table">
+                    <table>
+                        <tr><th>转债代码</th><th>转债名称</th><th>价格</th><th>溢价率</th><th>双低值</th><th>成交额(万)</th><th>剩余年限</th><th>原因</th></tr>`;
+                
+                result.slice(0, 15).forEach(bond => {
+                    const code = bond.symbol || bond.code || bond;
+                    const name = bond.name || '';
+                    const price = bond.price || '-';
+                    const premium = bond.premium_rate !== undefined ? bond.premium_rate : '-';
+                    const dualLow = bond.dual_low_value || '-';
+                    const amount = bond.amount ? (bond.amount / 10000).toFixed(0) : '-';
+                    const remaining = bond.remaining_years ? bond.remaining_years.toFixed(2) : '-';
+                    const reason = bond.reason || '-';
+                    
+                    html += `<tr>
+                        <td>${code}</td>
+                        <td>${name}</td>
+                        <td>${typeof price === 'number' ? price.toFixed(2) : price}</td>
+                        <td>${typeof premium === 'number' ? premium.toFixed(2) + '%' : premium}</td>
+                        <td>${typeof dualLow === 'number' ? dualLow.toFixed(2) : dualLow}</td>
+                        <td>${amount}</td>
+                        <td>${remaining}</td>
+                        <td>${reason}</td>
+                    </tr>`;
+                });
+                
+                html += '</table></div></div></div>';
+            });
+            
+            html += getDisclaimer();
+            container.innerHTML = html || '<div class="empty-state">暂无数据</div>';
+        }
+        
+        function renderAllotment(data, container) {
+            if (!data || !data.opportunities || data.opportunities.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无配售机会（当前无待配售转债）</div>' + getDisclaimer();
+                return;
+            }
+            
+            const list = data.opportunities || [];
+            const runTime = data.run_time || '';
+            
+            let html = `<div style="margin-bottom:15px;"><p style="color:#fff;font-size:0.9rem;background:rgba(0,0,0,0.2);padding:8px 12px;border-radius:8px;display:inline-block;">📅 数据生成时间: ${runTime}</p></div>`;
+            html += `<div class="strategy-card">
+                <h4>配售套利机会 (共 ${list.length} 个)</h4>
+                <div class="data-table">
+                <table>
+                    <tr><th>转债代码</th><th>转债名称</th><th>配售价格</th><th>预期收益率</th></tr>`;
+            
+            list.slice(0, 20).forEach(item => {
+                html += `<tr>
+                    <td>${item.bond_code || '-'}</td>
+                    <td>${item.bond_name || '-'}</td>
+                    <td>${item.allotment_price || '-'}</td>
+                    <td>${item.expected_return ? item.expected_return.toFixed(2) + '%' : '-'}</td>
+                </tr>`;
+            });
+            
+            html += '</table></div></div>';
+            html += getDisclaimer();
+            container.innerHTML = html;
+        }
+        
+        function renderProgress(data, container) {
+            if (!data || Object.keys(data).length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无发行进度数据</div>';
+                return;
+            }
+            
+            const bonds = data.bonds || [];
+            if (!bonds || !bonds.length) {
+                container.innerHTML = '<div class="empty-state">暂无发行进度数据</div>';
+                return;
+            }
+            
+            const runTime = data.run_time || '';
+            let html = `<div style="margin-bottom:15px;"><p style="color:#fff;font-size:0.9rem;background:rgba(0,0,0,0.2);padding:8px 12px;border-radius:8px;display:inline-block;">📅 数据生成时间: ${runTime}</p></div>`;
+            
+            html += `<div class="strategy-card">
+                <h4>转债发行进度 (共 ${data.total_count || bonds.length} 只)</h4>
+                <div class="data-table">
+                <table>
+                    <tr><th>正股代码</th><th>正股名称</th><th>发行规模(亿)</th><th>转股价</th><th>百元含权</th><th>状态日期</th><th>进度状态</th></tr>`;
+            
+            bonds.slice(0, 20).forEach(item => {
+                const code = item.stock_code || '-';
+                const name = item.stock_name || '-';
+                const scale = item.issue_scale || '-';
+                const convPrice = item.conversion_price || '-';
+                const rights = item.rights_per_100yuan || '-';
+                const date = item.status_date || '-';
+                const status = item.status || '-';
+                
+                html += `<tr>
+                    <td>${code}</td>
+                    <td>${name}</td>
+                    <td>${scale}</td>
+                    <td>${convPrice}</td>
+                    <td>${typeof rights === 'number' ? rights.toFixed(2) + '元' : rights}</td>
+                    <td>${date}</td>
+                    <td>${status}</td>
+                </tr>`;
+            });
+            
+            html += '</table></div></div>';
+            html += getDisclaimer();
+            container.innerHTML = html;
+        }
+        
+        function toggleCollapsible(header, event) {
+            if (event) event.stopPropagation();
+            const card = header.parentElement;
+            card.classList.toggle('expanded');
+        }
+        
+        function renderStockHunting(data, container) {
+            // If data is a string (report), display it
+            if (typeof data === 'string') {
+                container.innerHTML = `<div class="strategy-card">
+                    <h4>纯正股抢权博弈分析报告</h4>
+                    <pre style="white-space: pre-wrap; font-size: 0.85rem; line-height: 1.5;">${data.substring(0, 5000)}</pre>
+                </div>`;
+                return;
+            }
+            
+            if (!data || Object.keys(data).length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无抢权机会</div>';
+                return;
+            }
+            
+            // Try to find array data - API returns P0_opportunities, P1_opportunities, etc.
+            const pools = ['P0', 'P1', 'P2', 'P3'];
+            let foundData = false;
+            let html = '';
+            
+            const runTime = data.run_time || '';
+            if (runTime) {
+                html += `<div style="margin-bottom:15px;"><p style="color:#fff;font-size:0.9rem;background:rgba(0,0,0,0.2);padding:8px 12px;border-radius:8px;display:inline-block;">📅 数据生成时间: ${runTime}</p></div>`;
+            }
+            
+            html += `<div class="strategy-desc"><strong>策略说明:</strong> 基于批文/同意注册日(T)进行埋伏，T-15至T-2期间抢权，T-2 14:30强制离场</div>`;
+            
+            const p0Count = (data.P0_opportunities || []).length;
+            const p1Count = (data.P1_opportunities || []).length;
+            const p2Count = (data.P2_opportunities || []).length;
+            const p3Count = (data.P3_opportunities || []).length;
+            const p0Exp = data.P0_exposure || 0;
+            const p1Exp = data.P1_exposure || 0;
+            const p2Exp = data.P2_exposure || 0;
+            const p3Exp = data.P3_exposure || 0;
+            const totalExp = data.total_portfolio_exposure || (p0Exp + p1Exp + p2Exp + p3Exp);
+            const totalCount = p0Count + p1Count + p2Count + p3Count;
+            
+            html += `<div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>组合仓位暴露汇总</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <table class="exposure-table">
+                        <tr><th>优先级</th><th>标的数量</th><th>建议仓位占比</th><th>合计</th></tr>
+                        <tr><td>🟢 P0核心</td><td>${p0Count}只</td><td>${p0Exp.toFixed(1)}%</td><td rowspan="4">-</td></tr>
+                        <tr><td>🟡 P1次优</td><td>${p1Count}只</td><td>${p1Exp.toFixed(1)}%</td></tr>
+                        <tr><td>🔵 P2观察</td><td>${p2Count}只</td><td>${p2Exp.toFixed(1)}%</td></tr>
+                        <tr><td>⚪ P3谨慎</td><td>${p3Count}只</td><td>${p3Exp.toFixed(1)}%</td></tr>
+                        <tr class="total-row"><td><strong>合计</strong></td><td><strong>${totalCount}只</strong></td><td><strong>${totalExp.toFixed(1)}%</strong></td><td><strong>最高50%</strong></td></tr>
+                    </table>
+                    <p class="exposure-note">说明: 当前建议总仓位 <strong>${totalExp.toFixed(1)}%</strong> (已限制最高50%)，优先配置P0核心池标的，其次P1次优池，P2/P3池标的需谨慎评估</p>
+                </div>
+            </div>`;
+            
+            pools.forEach(pool => {
+                const items = data[pool + '_opportunities'] || data[pool];
+                if (!items || !items.length) return;
+                foundData = true;
+                
+                const labels = { 'P0': '🟢 P0-强烈推荐', 'P1': '🟡 P1-强烈推荐', 'P2': '🔵 P2-推荐', 'P3': '⚪ P3-观望' };
+                
+                html += `<div class="collapsible-card">
+                    <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                        <h4>${labels[pool] || pool} (${items.length}只)</h4>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="collapsible-content">
+                        <div class="data-table">
+                    <table>
+                        <tr><th>正股代码</th><th>正股名称</th><th>百元含权</th><th>流通市值(亿)</th><th>正股价</th><th>估算T日</th><th>置信度</th><th>综合评分</th><th>建议仓位</th></tr>`;
+                
+                items.slice(0, 10).forEach(item => {
+                    const score = item.scoring || {};
+                    const marketCap = item.market_cap !== undefined && item.market_cap !== null 
+                        ? Number(item.market_cap).toFixed(2)
+                        : '-';
+                    const estDate = item.estimated_announcement_date || '-';
+                    const rawConfidence = item.confidence_level || item.priority_name || '-';
+                    const confSymbols = { 'high': '🟢 高', 'medium': '🟡 中', 'low': '🔴 低', 'P0': '🟢 P0', 'P1': '🟡 P1', 'P2': '🔵 P2', 'P3': '⚪ P3' };
+                    const confidence = confSymbols[rawConfidence] || rawConfidence;
+                    const rawScore = score.overall_score || '-';
+                    const scoreNum = typeof rawScore === 'number' ? rawScore.toFixed(1) : '-';
+                    const scoreDisplay = typeof rawScore === 'number' ? (rawScore >= 70 ? '⭐⭐⭐' : rawScore >= 50 ? '⭐⭐' : '⭐') + ' ' + scoreNum : rawScore;
+                    const position = item.max_position_ratio ? (item.max_position_ratio * 100).toFixed(1) + '%' : '-';
+                    
+                    html += `<tr>
+                        <td>${item.stock_symbol || '-'}</td>
+                        <td>${item.stock_name || '-'}</td>
+                        <td>${item.rights_per_100yuan || '-'}</td>
+                        <td>${marketCap}</td>
+                        <td>${item.stock_price || '-'}</td>
+                        <td>${estDate}</td>
+                        <td>${confidence}</td>
+                        <td>${scoreDisplay}</td>
+                        <td>${position}</td>
+                    </tr>`;
+                });
+                
+                html += '</table></div></div></div>';
+            });
+            
+            const allOpportunities = [
+                ...(data.P0_opportunities || []).map(o => ({...o, pool: 'P0'})),
+                ...(data.P1_opportunities || []).map(o => ({...o, pool: 'P1'})),
+                ...(data.P2_opportunities || []).map(o => ({...o, pool: 'P2'})),
+                ...(data.P3_opportunities || []).map(o => ({...o, pool: 'P3'}))
+            ].sort((a, b) => (b.scoring?.overall_score || 0) - (a.scoring?.overall_score || 0));
+            
+            const top5 = allOpportunities.slice(0, 5);
+            if (top5.length > 0) {
+                html += `<div class="collapsible-card">
+                    <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                        <h4>详细交易计划 (前5名)</h4>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="collapsible-content">`;
+                top5.forEach((item, idx) => {
+                    const score = item.scoring || {};
+                    const poolSymbols = { 'P0': '🟢 核心', 'P1': '🟡 次优', 'P2': '🔵 观察', 'P3': '⚪ 谨慎' };
+                    const poolName = poolSymbols[item.pool] || '未知';
+                    const phases = item.position_phases || [];
+                    let planTable = '';
+                    if (phases.length > 0) {
+                        planTable = `<table class="plan-table"><tr><th>时间节点</th><th>日期</th><th>仓位比例</th></tr>`;
+                        phases.forEach(p => {
+                            planTable += `<tr><td>${p.day < 0 ? 'T' + p.day : 'T+' + p.day}</td><td>${p.estimated_date || '-'}</td><td>${(p.ratio * 100).toFixed(0)}%</td></tr>`;
+                        });
+                        planTable += '</table>';
+                    }
+                    html += `<div class="plan-item">
+                        <div class="plan-item-header" onclick="this.parentElement.classList.toggle('expanded')">
+                            <h5>${idx + 1}. ${item.stock_name || '-'} (${item.stock_symbol || '-'})</h5>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="plan-detail">
+                            <p><strong>优先级:</strong> ${poolName} | <strong>百元含权:</strong> ${item.rights_per_100yuan?.toFixed(2) || '-'}元 | <strong>流通市值:</strong> ${item.market_cap?.toFixed(1) || '-'}亿</p>
+                            <p><strong>批文日期:</strong> ${item.approval_date || '-'} | <strong>估算T日:</strong> ${item.estimated_announcement_date || '-'} (置信度: ${item.confidence_level || '-'})</p>
+                            <p><strong>强制离场日:</strong> ${item.forced_exit_date || '-'}</p>
+                            ${planTable ? `<p><strong>建仓计划:</strong></p>${planTable}` : ''}
+                            <p><strong>风控参数:</strong> 止盈 ${item.take_profit_threshold || '-'}% | 止损 ${item.stop_loss_threshold || '-'}%</p>
+                            <p><strong>四维评分</strong> (总分: ${score.overall_score?.toFixed(1) || '-'}): 百元含权 ${score.rights_score?.toFixed(1) || '-'} | 技术指标 ${score.technical_score?.toFixed(1) || '-'} | 流动性 ${score.liquidity_score?.toFixed(1) || '-'} | 时间窗口 ${score.timing_score?.toFixed(1) || '-'}</p>
+                        </div>
+                    </div>`;
+                });
+                html += '</div></div>';
+            }
+            
+            const excluded = data.excluded_bonds || [];
+            if (excluded.length > 0) {
+                html += `<div class="collapsible-card">
+                    <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                        <h4>禁入池 (${excluded.length}只)</h4>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="collapsible-content">
+                        <div class="data-table">
+                        <table>
+                            <tr><th>正股代码</th><th>正股名称</th><th>百元含权</th><th>流通市值(亿)</th><th>排除原因</th></tr>`;
+                excluded.slice(0, 10).forEach(item => {
+                    html += `<tr>
+                        <td>${item.stock_symbol || '-'}</td>
+                        <td>${item.stock_name || '-'}</td>
+                        <td>${item.rights_per_100yuan?.toFixed(2) || '-'}</td>
+                        <td>${item.market_cap?.toFixed(1) || '-'}</td>
+                        <td>${item.exclusion_reason || '-'}</td>
+                    </tr>`;
+                });
+                html += '</table></div></div></div>';
+            }
+            
+            html += `<div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>指标解读</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="info-section">
+                        <h5>置信度 (Confidence)</h5>
+                        <p>时间窗口估计的可信程度，基于批文日期距离当前时间、发行阶段等因素判断：</p>
+                        <ul>
+                            <li><strong>🟢 high (高)</strong>: T日偏差&lt;7天，高置信度</li>
+                            <li><strong>🟡 medium (中)</strong>: T日偏差7-14天，中等置信度</li>
+                            <li><strong>🔴 low (低)</strong>: T日偏差&gt;14天，低置信度</li>
+                        </ul>
+                        <h5>优先级池 (P0/P1/P2/P3)</h5>
+                        <p>根据流通市值和百元含权分的四层优先级策略：</p>
+                        <ul>
+                            <li><strong>🟢 P0核心池</strong>: 理想: 流通市值30-80亿 &amp; 百元含权&gt;12元，最优标的</li>
+                            <li><strong>🟡 P1次优池</strong>: 理想: 流通市值80-150亿 &amp; 百元含权&gt;15元，次优标的</li>
+                            <li><strong>🔵 P2观察池</strong>: 理想: 流通市值150-200亿 &amp; 百元含权&gt;18元，观察标的</li>
+                            <li><strong>⚪ P3谨慎池</strong>: 理想: 流通市值&gt;200亿 &amp; 百元含权&gt;20元 (高评分可豁免)，谨慎参与</li>
+                        </ul>
+                        <h5>四维评分</h5>
+                        <p>综合评价标的抢权价值的四个维度：</p>
+                        <ul>
+                            <li><strong>百元含权</strong>: 每100元正转债金额，越高股可配售的越好</li>
+                            <li><strong>技术指标</strong>: 正股技术形态评分</li>
+                            <li><strong>流动性</strong>: 正股成交活跃度评分</li>
+                            <li><strong>时间窗口</strong>: 距离估算T日的时间合适度评分</li>
+                        </ul>
+                        <h5>仓位控制</h5>
+                        <ul>
+                            <li><strong>仓位控制</strong>: 总仓位不超过50%，单标的严格按优先级控制</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>`;
+            
+            html += `<div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>风险提示与操作纪律</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <ol style="line-height:1.8;color:#555;padding-left:20px;">
+                        <li><strong>严格止损</strong> - 正股跌破强赎价或转债跌破止盈/止损线，必须无条件离场</li>
+                        <li><strong>不恋战</strong> - T-2 14:30强制离场，无论盈亏</li>
+                        <li><strong>分散持仓</strong> - 单标的仓位不超过10%，总仓位不超过50%</li>
+                        <li><strong>关注公告</strong> - 随时关注正股公告，防止突发利空</li>
+                    </ol>
+                </div>
+            </div>`;
+            
+            if (!foundData && !totalCount) {
+                container.innerHTML = '<div class="empty-state">暂无抢权机会</div>';
+                return;
+            }
+            
+            html += getDisclaimer();
+            container.innerHTML = html;
+        }
+        
+        function renderRedemption(data, container) {
+            if (!data || Object.keys(data).length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无强赎数据</div>';
+                return;
+            }
+            
+            const list = data.scores || data.list || [];
+            if (!list || !list.length) {
+                container.innerHTML = '<div class="empty-state">暂无强赎数据</div>';
+                return;
+            }
+            
+            const phase2List = list.filter(item => (item.phase1_level || item.level) === '可做' || (item.phase1_level || item.level) === '重点标的');
+            
+            const runTime = data.run_time || '';
+            let html = `<div style="margin-bottom:15px;"><p style="color:#fff;font-size:0.9rem;background:rgba(0,0,0,0.2);padding:8px 12px;border-radius:8px;display:inline-block;">📅 数据生成时间: ${runTime}</p></div>`;
+            html += `<div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>📋 评分依据</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <table class="scoring-table">
+                        <tr><th>维度</th><th>满分</th><th>评分规则</th></tr>
+                        <tr><td><strong>强赎进度</strong></td><td>30分</td><td>距强赎价94-100%得30分，85-94%得25分，低于85%逐级递减</td></tr>
+                        <tr><td><strong>强赎意愿</strong></td><td>25分</td><td>剩余年限<1年=25分，<1.5年=24分，<2年=22分，<2.5年=20分，<3年=18分，<4年=15分</td></tr>
+                        <tr><td><strong>正股弹性</strong></td><td>20分</td><td>市值越大弹性越低，>500亿=8分，100-500亿=12分，<100亿=16-20分</td></tr>
+                        <tr><td><strong>性价比</strong></td><td>15分</td><td>价格<105元=15分，<115元=12分，<130元=8分，<160元=5分；溢价率越低分数越高</td></tr>
+                        <tr><td><strong>安全垫</strong></td><td>10分</td><td>YTM>5%=10分，>3%=8分，>0%=5分，<0%=2分</td></tr>
+                    </table>
+                    <div class="info-section" style="margin-top:16px;">
+                        <strong>评级标准：</strong><br>
+                        • <strong>Phase 1（满分70）</strong>：≥56分=重点标的，≥42分=可做，≥28分=观望，&lt;28分=拉黑<br>
+                        • <strong>Phase 2（满分100）</strong>：≥80分=重点标的，≥60分=可做，≥40分=观望，&lt;40分=拉黑
+                    </div>
+                </div>
+            </div>`;
+            
+            html += `<div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>🎯 入选条件</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div style="font-size:13px;line-height:1.8;">
+                        <div style="background:rgba(34,211,238,0.15);padding:12px;border-radius:8px;margin-bottom:10px;border-left:3px solid #22d3ee;">
+                            <strong>Phase 1 → Phase 2：</strong>Phase1总分≥28分（观望及以上），进入Phase2详细评分
+                        </div>
+                        <div style="background:rgba(245,158,11,0.15);padding:12px;border-radius:8px;margin-bottom:10px;border-left:3px solid #f59e0b;">
+                            <strong>Phase 2 入选：</strong>Phase2总分≥42分，最终入选
+                        </div>
+                        <div style="background:rgba(168,85,247,0.15);padding:12px;border-radius:8px;border-left:3px solid #a855f7;">
+                            <strong>当前展示：</strong>Phase2总分≥42分的转债
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            
+            html += `<div class="collapsible-card expanded">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>强赎博弈 (共 ${phase2List.length} 只)</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                <div class="data-table">
+                <table>
+                    <tr><th>评级</th><th>代码</th><th>名称</th><th>Phase1</th><th>Phase2</th><th>进度</th><th>意愿</th><th>弹性</th><th>性价比</th><th>安全垫</th><th>现价</th><th>溢价率</th><th>距离强赎</th><th>到期(年)</th></tr>`;
+            
+            phase2List.slice(0, 20).forEach(item => {
+                const code = item.symbol || item.code || '-';
+                const name = item.name || '-';
+                const rawLevel = item.level || item.phase1_level || '-';
+                const levelSymbols = { '重点标的': '🔴 重点标的', '可做': '🟡 可做', '观望': '⚪ 观望', '拉黑': '❌ 拉黑' };
+                const level = levelSymbols[rawLevel] || rawLevel;
+                const phase1 = item.phase1_total !== undefined ? item.phase1_total : '-';
+                const phase2 = item.total_score !== undefined ? item.total_score : '-';
+                const progress = item.score_progress !== undefined ? item.score_progress : '-';
+                const willingness = item.score_willingness !== undefined ? item.score_willingness : '-';
+                const elasticity = item.score_elasticity !== undefined ? item.score_elasticity : '-';
+                const value = item.score_value !== undefined ? item.score_value : '-';
+                const safety = item.score_safety !== undefined ? item.score_safety : '-';
+                const price = item.price || '-';
+                const premium = item.premium_rate !== undefined ? item.premium_rate : '-';
+                const distance = item.distance_to_redemption !== undefined ? item.distance_to_redemption.toFixed(2) : '-';
+                const remaining = item.remaining_years !== undefined ? item.remaining_years.toFixed(2) : '-';
+                
+                html += `<tr>
+                    <td>${level}</td>
+                    <td>${code}</td>
+                    <td>${name}</td>
+                    <td>${phase1}</td>
+                    <td>${phase2}</td>
+                    <td>${progress}</td>
+                    <td>${willingness}</td>
+                    <td>${elasticity}</td>
+                    <td>${value}</td>
+                    <td>${safety}</td>
+                    <td>${typeof price === 'number' ? price.toFixed(2) : price}</td>
+                    <td>${typeof premium === 'number' ? premium.toFixed(2) + '%' : premium}</td>
+                    <td>${distance}%</td>
+                    <td>${remaining}</td>
+                </tr>`;
+            });
+            
+            html += '</table></div></div></div>';
+            html += `<div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>铁律3条（必背）</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <ol style="line-height:1.8;color:#555;padding-left:20px;">
+                        <li><strong>只做「公告前」</strong> - 一旦公司发强赎公告，立刻结束博弈，利好出尽就是顶</li>
+                        <li><strong>不碰高溢价</strong> - 溢价率＞30%，正股拉不动转债，白涨</li>
+                        <li><strong>不恋战</strong> - 达标后3～5天不公告，或股价跌破强赎价，直接止损走</li>
+                    </ol>
+                </div>
+            </div>`;
+            html += getDisclaimer();
+            container.innerHTML = html;
+        }
+        
+        function renderMultiFactor(data, container) {
+            if (!data || Object.keys(data).length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无数据</div>';
+                return;
+            }
+            
+            const bonds = data.final_selections || data.bonds || [];
+            if (!bonds || !bonds.length) {
+                container.innerHTML = '<div class="empty-state">暂无多因子数据</div>';
+                return;
+            }
+            
+            const totalBonds = data.total_bonds || 0;
+            const tier1Count = data.after_tier1 || 0;
+            const tier2Count = data.after_tier2 || 0;
+            const tier3Count = data.after_tier3 || 0;
+            const finalCount = bonds.length;
+            
+            const runTime = data.run_time || '';
+            let html = `<div style="margin-bottom:15px;"><p style="color:#fff;font-size:0.9rem;background:rgba(0,0,0,0.2);padding:8px 12px;border-radius:8px;display:inline-block;">📅 数据生成时间: ${runTime}</p></div>`;
+            html += `<div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>📖 策略说明</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div style="font-size:13px;line-height:1.8;">
+                        <div class="info-box info-box-green">
+                            <strong>筛选流程：</strong>三层漏斗模型<br>
+                            • <strong>Tier 1 信用安全过滤</strong>：价格>100元且<200元、溢价率>0、纯债价值/价格≤0.9、资产负债率&lt;80%、排除ST/*ST<br>
+                            • <strong>Tier 2 条款博弈过滤</strong>：双低值&lt;180、剩余年限>0.5年、债券余额&lt;10亿<br>
+                            • <strong>Tier 3 正股质量过滤</strong>：20日涨幅&gt;-15%、日成交额&gt;3000万
+                        </div>
+                        <div class="info-box info-box-orange">
+                            <strong>因子配置（平衡型）：</strong><br>
+                            • 双低值 40%（负向，越低越好）<br>
+                            • 20日动量 25%（正向，越高越好）<br>
+                            • 历史波动率(HV) 25%（负向，越低越好）<br>
+                            • 剩余年限 10%（正向，越长越好）
+                        </div>
+                        <div class="info-box info-box-purple">
+                            <strong>综合得分：</strong>将各因子Z-score标准化后加权求和，得分范围0-1，越高越好
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            
+            html += `<div class="collapsible-card">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>📈 因子分析说明</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div style="font-size:12px;line-height:1.8;">
+                        <div class="info-box info-box-green">
+                            <strong>1. 双低值</strong><br>
+                            • 计算: 价格 + 溢价率<br>
+                            • 权重: 40% | 方向: 负向（越低越好）
+                        </div>
+                        <div class="info-box info-box-blue">
+                            <strong>2. 20日动量</strong><br>
+                            • 计算: (当前价格 / 20日前价格 - 1) × 100%<br>
+                            • 权重: 25% | 方向: 正向（上涨趋势更好）
+                        </div>
+                        <div class="info-box info-box-orange">
+                            <strong>3. 历史波动率(HV)</strong><br>
+                            • 计算: 日收益率标准差 × √252（年化）<br>
+                            • 权重: 25% | 方向: 负向（低波动更稳定）<br>
+                            • 目标: &lt;50%
+                        </div>
+                        <div class="info-box info-box-purple">
+                            <strong>4. 剩余期限</strong><br>
+                            • 数据来源: AKShare<br>
+                            • 权重: 10% | 方向: 正向（期限长利于转股）
+                        </div>
+                        <div class="info-box info-box-cyan">
+                            <strong>综合得分</strong><br>
+                            • 定义: 多因子综合评分，经Z-score标准化后的加权得分<br>
+                            • 范围: 0-1之间，越高越好<br>
+                            • 构成: 双低值(40%) + 动量(25%) + HV(25%) + 剩余期限(10%)
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            
+            html += `<div class="collapsible-card expanded">
+                <div class="collapsible-header" onclick="toggleCollapsible(this, event)">
+                    <h4>多因子策略 Top20</h4>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="info-box info-box-blue" style="margin-bottom:15px;">
+                        <strong>📊 漏斗筛选结果：</strong>原始池 ${totalBonds}只 → Tier1 ${tier1Count}只 → Tier2 ${tier2Count}只 → Tier3 ${tier3Count}只 → 最终入选 ${finalCount}只
+                    </div>
+                <div class="data-table">
+                <table>
+                    <tr><th>排名</th><th>代码</th><th>名称</th><th>价格</th><th>溢价率</th><th>双低值</th><th>20日动量</th><th>HV</th><th>到期(年)</th><th>综合得分</th></tr>`;
+            
+            bonds.slice(0, 20).forEach((item, idx) => {
+                const code = item.bond_code || item.symbol || item.code || '-';
+                const name = item.bond_name || item.name || '-';
+                const price = item.price || '-';
+                const premium = item.premium_rate !== undefined ? item.premium_rate : '-';
+                const dualLow = item.dual_low_value || '-';
+                const momentum = item.momentum_20d !== undefined ? item.momentum_20d : '-';
+                const hv = item.hv_20d !== undefined ? item.hv_20d : '-';
+                const remaining = item.remaining_years !== undefined ? item.remaining_years.toFixed(2) : '-';
+                const score = item.total_score || item.composite_score || item.score || '-';
+                const scoreDisplay = typeof score === 'number' ? score.toFixed(2) + (score >= 0.8 ? ' ⭐⭐⭐' : score >= 0.6 ? ' ⭐⭐' : score >= 0.4 ? ' ⭐' : '') : score;
+                
+                html += `<tr>
+                    <td>${idx + 1}</td>
+                    <td>${code}</td>
+                    <td>${name}</td>
+                    <td>${typeof price === 'number' ? price.toFixed(2) : price}</td>
+                    <td>${typeof premium === 'number' ? premium.toFixed(2) + '%' : premium}</td>
+                    <td>${typeof dualLow === 'number' ? dualLow.toFixed(2) : dualLow}</td>
+                    <td>${typeof momentum === 'number' ? momentum.toFixed(2) + '%' : momentum}</td>
+                    <td>${typeof hv === 'number' ? hv.toFixed(2) + '%' : hv}</td>
+                    <td>${remaining}</td>
+                    <td>${scoreDisplay}</td>
+                </tr>`;
+            });
+            
+            html += '</table></div></div></div>';
+            html += getDisclaimer();
+            container.innerHTML = html;
+        }
+        
+        // Initial load
+        initNavButtons();
+        handleHashChange();
+    </script>
+</body>
+</html>

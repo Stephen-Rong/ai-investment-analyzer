@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投资分析报告 - 统一投资助理</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../stocks.css">
+</head>
+<body>
+    <div class="container">
+        <div class="nav-bar">
+            <a href="../index.html" class="nav-btn">🏠 首页</a>
+            <a href="index.html" class="nav-btn">📈 股票分析</a>
+            <a href="watchlist.html" class="nav-btn">⭐ 自选股</a>
+            <a href="news.html" class="nav-btn">📰 最新新闻</a>
+            <a href="../bonds/index.html" class="nav-btn">💎 可转债</a>
+        </div>
+        
+        <div class="header">
+            <h1 id="report-title">投资分析报告</h1>
+            <p id="report-subtitle">加载中...</p>
+        </div>
+        
+        <div id="loading" class="loading">正在加载报告...</div>
+        
+        <div id="report-container" style="display: none;">
+            <div class="tabs" id="tabs"></div>
+            <div id="tab-contents"></div>
+        </div>
+        
+        <div id="error-container" class="error" style="display: none;"></div>
+    </div>
+    
+    <script src="../config.js"></script>
+    <script src="../app.js"></script>
+    <script src="report.js"></script>
+</body>
+</html>

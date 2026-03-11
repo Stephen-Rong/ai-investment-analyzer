@@ -1,0 +1,33 @@
+# Convertible Bond API Service - Optimized Dependencies
+# Optimized for performance and resource-constrained environments (Mac Mini M4)
+# Removed: APScheduler (no scheduled tasks), matplotlib (no visualization)
+
+# Core Data Processing
+pandas>=2.0.0,<3.0
+numpy>=1.24.0,<2.0
+
+# Financial Data Fetching
+akshare>=1.11.0,<2.0
+requests>=2.28.0,<3.0
+
+# Configuration
+pyyaml>=6.0,<7.0
+
+# Report Generation (needed for markdown reports)
+jinja2>=3.1.0,<4.0
+
+# Web Framework (API-only, no scheduler)
+fastapi>=0.100.0,<1.0
+uvicorn>=0.23.0,<1.0
+pydantic>=2.0.0,<3.0
+
+# Development Testing (optional, can be omitted in production)
+pytest>=7.0.0,<8.0
+pytest-cov>=4.0.0,<5.0
+
+# Optional Dependencies (commented out for minimal installation)
+# matplotlib>=3.7.0,<4.0  # Visualization (not needed for API)
+# black>=23.0.0           # Code formatting
+# flake8>=6.0.0           # Linting
+# mypy>=1.0.0             # Type checking
+# loguru>=0.7.0           # Enhanced logging

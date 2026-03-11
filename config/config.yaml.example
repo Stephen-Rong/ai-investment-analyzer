@@ -1,0 +1,125 @@
+# MAS 高级配置
+# 复制此文件为 config.yaml 并修改
+
+# =============================================================================
+# LLM 模型配置
+# =============================================================================
+llm:
+  # 默认提供商 (deepseek, openai, moonshot, zhipu, qwen, minimax)
+  default_provider: deepseek
+  
+  # 默认模型
+  default_model: deepseek-chat
+  
+  # 生成参数
+  temperature: 0.7
+  max_tokens: 8000
+  
+  # 备用模型 (当主模型失败时使用)
+  fallback_models:
+    - provider: zhipu
+      model: glm-4-flash
+
+# =============================================================================
+# 分析设置
+# =============================================================================
+analysis:
+  # 快速分析超时 (秒)
+  quick_timeout: 30
+  
+  # 完整分析超时 (秒)
+  full_timeout: 180
+  
+  # 最大并发分析数
+  max_concurrent: 3
+  
+  # 分析缓存时间 (秒)
+  cache_ttl: 1800
+
+# =============================================================================
+# 数据源配置
+# =============================================================================
+data_sources:
+  # 股票数据源
+  stock:
+    provider: efinance
+    cache_ttl: 300
+    max_retries: 3
+    retry_delay: 5
+    
+  # 可转债数据源
+  bond:
+    provider: akshare
+    cache_ttl: 600
+    max_retries: 3
+
+# =============================================================================
+# 可转债策略参数
+# =============================================================================
+bond_strategies:
+  # 双低轮动策略
+  dual_low:
+    enabled: true
+    max_price: 130
+    min_premium: -10
+    max_premium: 30
+    top_n: 20
+    
+  # 多因子量化策略
+  multi_factor:
+    enabled: true
+    top_n: 20
+    factors:
+      price_weight: 0.3
+      premium_weight: 0.3
+      volume_weight: 0.2
+      rating_weight: 0.2
+      
+  # 配售套利策略
+  allotment:
+    enabled: true
+    min_rights: 10
+    top_n: 15
+    
+  # 强赎博弈策略
+  redemption:
+    enabled: true
+    min_pressure: 0.8
+    top_n: 15
+    
+  # 正股抢权策略
+  rights:
+    enabled: true
+    max_shares: 500
+    top_n: 15
+
+# =============================================================================
+# 缓存配置
+# =============================================================================
+cache:
+  # 缓存类型 (memory, disk)
+  type: disk
+  
+  # 缓存目录
+  path: ./data/cache
+  
+  # 最大缓存大小 (MB)
+  max_size: 500
+  
+  # 清理间隔 (秒)
+  cleanup_interval: 3600
+
+# =============================================================================
+# 通知设置 (可选)
+# =============================================================================
+notifications:
+  enabled: false
+  
+  # Webhook 通知 (支持钉钉、企业微信等)
+  # webhook_url: https://your-webhook-url
+  
+  # 通知事件
+  events:
+    analysis_complete: true
+    analysis_failed: true
+    daily_report: false
